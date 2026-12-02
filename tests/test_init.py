@@ -10,6 +10,7 @@ def test_version_matches_the_distribution() -> None:
 def test_the_package_exports_the_decoder() -> None:
     """The package exports the decoder, its record classes and enumerations."""
     assert sorted(yalexs_ble_activity_log.__all__) == [
+        "AccessoryEvent",
         "AllCodesDeleted",
         "AugustLockOperationSource",
         "AugustLogType",
@@ -61,5 +62,6 @@ def test_the_package_exports_the_decoder() -> None:
         "ProductMessage",
         "Tamper",
         "TamperType",
+        "WifiInfo",
         "parse_log_event_packet",
     ]

@@ -5,6 +5,7 @@ import pytest
 from yalexs_ble import DoorStatus, LockStatus
 
 from yalexs_ble_activity_log import (
+    AccessoryEvent,
     AllCodesDeleted,
     AugustLockOperationSource,
     AugustLogType,
@@ -56,6 +57,7 @@ from yalexs_ble_activity_log import (
     ProductMessage,
     Tamper,
     TamperType,
+    WifiInfo,
     parse_log_event_packet,
 )
 
@@ -407,18 +409,16 @@ def test_product_message_type_and_data() -> None:
 @pytest.mark.parametrize(
     ("brand", "log_type"),
     [
-        (Brand.YALE, 0x11),
         (Brand.YALE, 0x14),
         (Brand.YALE, 0x19),
-        (Brand.AUGUST, 0x11),
         (Brand.AUGUST, 0x1A),
     ],
-    ids=["Yale 0x11", "Yale 0x14", "Yale 0x19", "August 0x11", "August 0x1A"],
+    ids=["Yale 0x14", "Yale 0x19", "August 0x1A"],
 )
 def test_a_log_type_with_no_decoder_gives_a_plain_record(
     brand: Brand, log_type: int
 ) -> None:
-    """Built frames: AccessoryEvent has a name and no decoder, the others no name."""
+    """Built frames: a log_type with no name gives a plain record."""
     frame = _built(log_type, {5: TIME, 12: "10"})
     record = parse_log_event_packet(frame, brand)
     assert type(record) is LogRecord
@@ -516,7 +516,7 @@ def test_a_bytearray_frame_decodes_to_a_record_holding_bytes() -> None:
         _case(
             CodeDeleted, _built(0x05, {5: TIME, 9: "07"}), time_stamp=TIME_STAMP, slot=7
         ),
-        _case(AllCodesDeleted, _built(0x06, {5: TIME}), time_stamp=TIME_STAMP),
+        _case(AllCodesDeleted, _built(0x06, {5: TIME, 9: "01"}), time_stamp=TIME_STAMP),
         _case(
             CodeOperation,
             CODE_OPERATION_SLOT_1,
@@ -534,7 +534,12 @@ def test_a_bytearray_frame_decodes_to_a_record_holding_bytes() -> None:
             time_stamp=TIME_STAMP,
             keycode="1234FFFFFFFFFFFF",
         ),
-        _case(FactoryReset, _built(0x09, {5: TIME, 9: "01"}), time_stamp=TIME_STAMP),
+        _case(
+            FactoryReset,
+            _built(0x09, {5: TIME, 9: "01"}),
+            time_stamp=TIME_STAMP,
+            reset_source=1,
+        ),
         _case(
             CodeDeletedv2,
             _built(0x0B, {5: TIME, 9: "eeff"}),
@@ -574,10 +579,17 @@ def test_a_bytearray_frame_decodes_to_a_record_holding_bytes() -> None:
             adv_counter=0x01020304,
         ),
         _case(
+            AccessoryEvent,
+            _built(0x11, {5: TIME, 9: "07", 10: "aabbccddeeff"}),
+            time_stamp=TIME_STAMP,
+            accessory_event_type=7,
+        ),
+        _case(
             HomekeyOperation,
             _built(0x12, {5: TIME, 9: "15", 10: "02", 11: "3c", 12: "04030201"}),
             time_stamp=TIME_STAMP,
             current_lock_state=LockStatus.LOCKED,
+            door_lock_state_high_nibble=1,
             battery_level_decivolt=60,
             key_id=0x01020304,
             error=2,
@@ -663,7 +675,7 @@ def test_a_log_type_with_the_same_decoder_in_both_brands_reads_alike() -> None:
         (0x17, Brand.YALE, ProductMessage),
         (0x17, Brand.AUGUST, InvalidCredentialEntry),
         (0x15, Brand.YALE, BatteryInfo),
-        (0x15, Brand.AUGUST, LogRecord),
+        (0x15, Brand.AUGUST, WifiInfo),
     ],
     ids=["0x17, Yale", "0x17, August", "0x15, Yale", "0x15, August"],
 )

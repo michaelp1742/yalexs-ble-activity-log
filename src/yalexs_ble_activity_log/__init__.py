@@ -1,6 +1,7 @@
 """Activity log decoder for Yale and August locks."""
 
 from .activity_log import (
+    AccessoryEvent,
     AllCodesDeleted,
     BatteryInfo,
     BCMTest,
@@ -35,6 +36,7 @@ from .activity_log import (
     OutOfScheduleCredential,
     ProductMessage,
     Tamper,
+    WifiInfo,
     parse_log_event_packet,
 )
 from .const import (
@@ -60,6 +62,7 @@ from .const import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "AccessoryEvent",
     "AllCodesDeleted",
     "AugustLockOperationSource",
     "AugustLogType",
@@ -111,5 +114,6 @@ __all__ = [
     "ProductMessage",
     "Tamper",
     "TamperType",
+    "WifiInfo",
     "parse_log_event_packet",
 ]
