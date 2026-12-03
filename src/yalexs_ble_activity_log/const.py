@@ -33,7 +33,17 @@ class _OpenIntEnum(IntEnum):
         return _unknown_member(cls, int.__new__(cls, value), value)
 
 
-class OpCode(Enum):
+class _OpenEnum(Enum):
+    """An Enum that keeps a value it does not name as an UNKNOWN_xx member."""
+
+    @classmethod
+    def _missing_(cls, value: object) -> Self | None:
+        if not isinstance(value, int):
+            return None
+        return _unknown_member(cls, object.__new__(cls), value)
+
+
+class OpCode(_OpenEnum):
     """The opCode at byte 5 of a type 0x00 record; an unnamed value is UNKNOWN_xx."""
 
     # Based on the vendor's term. Locks have been observed to record a lock or unlock
@@ -63,11 +73,37 @@ class OpCode(Enum):
     ALIRO = 0x18
     UNDEFINED = 0xFF
 
-    @classmethod
-    def _missing_(cls, value: object) -> OpCode | None:
-        if not isinstance(value, int):
-            return None
-        return _unknown_member(cls, object.__new__(cls), value)
+
+class LockStatus(_OpenEnum):
+    """A record's lock state; an unnamed value is UNKNOWN_xx."""
+
+    UNKNOWN = 0x00
+    UNKNOWN_01 = 0x01  # Calibrating
+    UNLOCKING = 0x02
+    UNLOCKED = 0x03
+    LOCKING = 0x04
+    LOCKED = 0x05
+    UNKNOWN_06 = 0x06  # PolDiscovery
+    JAMMED = 0x07  # STATICPOSITION
+    UNLATCHING = 0x09
+    UNLATCHED = 0x0A
+    INTEGRATED_OTHER_SYSTEM = 0x0B
+    SECUREMODE = 0x0C
+    MASTER_CODE_NOT_SET = 0x0D
+    DEFAULT_MASTER_CODE_SET = 0x0E
+    LOCK_NOT_HANDED = 0x0F
+    SHABBAT_MODE = 0x10
+    INTERNAL_FORCED_LOCKED = 0x11
+
+
+class DoorStatus(_OpenEnum):
+    """A record's door state; an unnamed value is UNKNOWN_xx."""
+
+    UNKNOWN = 0x00  # Init
+    CLOSED = 0x01
+    AJAR = 0x02
+    OPENED = 0x03
+    UNKNOWN_04 = 0x04  # Unknown
 
 
 class Brand(Enum):

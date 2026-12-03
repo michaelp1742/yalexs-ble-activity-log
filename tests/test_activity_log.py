@@ -2,7 +2,7 @@ from collections.abc import Callable
 from enum import Enum
 
 import pytest
-from yalexs_ble import DoorStatus, LockStatus
+import yalexs_ble
 
 from yalexs_ble_activity_log import (
     AccessoryEvent,
@@ -25,6 +25,7 @@ from yalexs_ble_activity_log import (
     CredType,
     DialogReboot,
     DoorStateChanged,
+    DoorStatus,
     DPSInfo,
     FactoryReset,
     GetLogError,
@@ -44,6 +45,7 @@ from yalexs_ble_activity_log import (
     LockOperationCredType,
     LockOperationStatus,
     LockOperationType,
+    LockStatus,
     LogRecord,
     LogType,
     MatterEvent,
@@ -215,14 +217,16 @@ def test_code_operation_reads_both_states_and_the_error() -> None:
     assert record.error == 5
 
 
-def test_record_states_are_yalexs_bles_own_members() -> None:
-    """A record's lock and door states are yalexs-ble's LockStatus and DoorStatus."""
-    lock_record = parse_log_event_packet(KEYPAD_LOCK_BUTTON, Brand.AUGUST)
-    assert isinstance(lock_record, LockOperation)
-    assert lock_record.current_lock_state is LockStatus.LOCKED
-    door_record = parse_log_event_packet(DOOR_CLOSED, Brand.AUGUST)
-    assert isinstance(door_record, DoorStateChanged)
-    assert door_record.current_door_state is DoorStatus.CLOSED
+@pytest.mark.parametrize(
+    ("ours", "yalexs_bles"),
+    [(LockStatus, yalexs_ble.LockStatus), (DoorStatus, yalexs_ble.DoorStatus)],
+    ids=["LockStatus", "DoorStatus"],
+)
+def test_the_states_have_yalexs_bles_members_and_values(
+    ours: type[Enum], yalexs_bles: type[Enum]
+) -> None:
+    """The decoder's LockStatus and DoorStatus have yalexs-ble's members and values."""
+    assert {m.name: m.value for m in ours} == {m.name: m.value for m in yalexs_bles}
 
 
 @pytest.mark.parametrize(
@@ -305,19 +309,84 @@ def test_lock_operation_with_an_unnamed_op_code_is_returned() -> None:
         (0x0F, LockStatus.LOCK_NOT_HANDED),
         (0x10, LockStatus.SHABBAT_MODE),
         (0x11, LockStatus.INTERNAL_FORCED_LOCKED),
-        (0x08, LockStatus.UNKNOWN),
     ],
-    ids=["0x0b", "0x0d", "0x0e", "0x0f", "0x10", "0x11", "0x08"],
+    ids=["0x0b", "0x0d", "0x0e", "0x0f", "0x10", "0x11"],
 )
 def test_lock_operation_lock_state_decodes_to_its_lock_status(
     value: int, expected: LockStatus
 ) -> None:
-    """Built frames: a named lock state is its member, and 0x08 reads UNKNOWN."""
+    """Built frames: a named lock state is its member."""
     record = parse_log_event_packet(
         _built(0x00, {5: "0b", 6: f"{value:02x}"}), Brand.AUGUST
     )
     assert isinstance(record, LockOperation)
     assert record.current_lock_state is expected
+
+
+@pytest.mark.parametrize(
+    ("log_type", "fields", "attribute", "value"),
+    [
+        (0x00, {6: "08"}, "current_lock_state", 0x08),
+        (0x00, {6: "12"}, "current_lock_state", 0x12),
+        (0x07, {9: "18"}, "current_lock_state", 0x08),
+        (0x0C, {12: "18"}, "current_lock_state", 0x08),
+        (0x0D, {12: "18"}, "current_lock_state", 0x08),
+        (0x0E, {12: "18"}, "current_lock_state", 0x08),
+        (0x12, {9: "08"}, "current_lock_state", 0x08),
+        (0x40, {9: "18"}, "lock_state", 0x08),
+    ],
+    ids=[
+        "LockOperation 0x08",
+        "LockOperation 0x12",
+        "CodeOperation 0x08",
+        "CredentialAdded 0x08",
+        "CredentialDeleted 0x08",
+        "CredentialOperation 0x08",
+        "HomekeyOperation 0x08",
+        "DialogReboot 0x08",
+    ],
+)
+def test_a_lock_state_with_no_name_is_kept_as_unknown_xx(
+    log_type: int, fields: dict[int, str], attribute: str, value: int
+) -> None:
+    """Built frames: an unnamed lock state is UNKNOWN_xx, holding its value."""
+    record = parse_log_event_packet(_built(log_type, fields), Brand.YALE)
+    state = getattr(record, attribute)
+    assert state is LockStatus(value)
+    assert state.value == value
+    assert state.name == f"UNKNOWN_{value:02X}"
+
+
+@pytest.mark.parametrize(
+    ("log_type", "fields", "attribute", "value"),
+    [
+        (0x07, {9: "53"}, "current_door_state", 0x05),
+        (0x0C, {12: "53"}, "current_door_state", 0x05),
+        (0x0D, {12: "53"}, "current_door_state", 0x05),
+        (0x0E, {12: "53"}, "current_door_state", 0x05),
+        (0x20, {9: "07"}, "current_door_state", 0x07),
+        (0x20, {9: "ff"}, "current_door_state", 0xFF),
+        (0x40, {9: "53"}, "door_state", 0x05),
+    ],
+    ids=[
+        "CodeOperation 0x05",
+        "CredentialAdded 0x05",
+        "CredentialDeleted 0x05",
+        "CredentialOperation 0x05",
+        "DoorStateChanged 0x07",
+        "DoorStateChanged 0xff",
+        "DialogReboot 0x05",
+    ],
+)
+def test_a_door_state_with_no_name_is_kept_as_unknown_xx(
+    log_type: int, fields: dict[int, str], attribute: str, value: int
+) -> None:
+    """Built frames: an unnamed door state is UNKNOWN_xx, holding its value."""
+    record = parse_log_event_packet(_built(log_type, fields), Brand.YALE)
+    state = getattr(record, attribute)
+    assert state is DoorStatus(value)
+    assert state.value == value
+    assert state.name == f"UNKNOWN_{value:02X}"
 
 
 def test_get_log_error_bit_fields() -> None:
@@ -635,7 +704,7 @@ def test_a_bytearray_frame_decodes_to_a_record_holding_bytes() -> None:
             DoorStateChanged,
             _built(0x20, {5: TIME, 9: "07"}),
             time_stamp=TIME_STAMP,
-            current_door_state=DoorStatus.UNKNOWN,
+            current_door_state=DoorStatus(0x07),
         ),
         _case(
             DialogReboot,

@@ -10,13 +10,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Self
 
-from yalexs_ble import (
-    GET_LOG_ERROR_DIRTY_BIT,
-    Commands,
-    DoorStatus,
-    LockStatus,
-    Magic,
-)
+from yalexs_ble import GET_LOG_ERROR_DIRTY_BIT, Commands, Magic
 
 from .const import (
     AugustLockOperationSource,
@@ -24,11 +18,13 @@ from .const import (
     Brand,
     BulkOperationType,
     CredType,
+    DoorStatus,
     JamState,
     LockCred,
     LockOperationCredType,
     LockOperationStatus,
     LockOperationType,
+    LockStatus,
     LogType,
     MatterEventType,
     MatterRegistrationStatus,
@@ -39,8 +35,6 @@ from .const import (
 )
 
 _RESPONSE_FRAME_LEN = 0x12
-_VALUE_TO_LOCK_STATUS = {status.value: status for status in LockStatus}
-_VALUE_TO_DOOR_STATUS = {status.value: status for status in DoorStatus}
 
 
 def _bytes_to_int(buffer: bytes) -> int:
@@ -60,13 +54,12 @@ def _u32(raw: bytes, offset: int) -> int:
     return _bytes_to_int(raw[offset : offset + 4])
 
 
-# An unnamed state reads UNKNOWN; raw keeps the byte.
 def _lock_state(value: int) -> LockStatus:
-    return _VALUE_TO_LOCK_STATUS.get(value, LockStatus.UNKNOWN)
+    return LockStatus(value)
 
 
 def _door_state(value: int) -> DoorStatus:
-    return _VALUE_TO_DOOR_STATUS.get(value, DoorStatus.UNKNOWN)
+    return DoorStatus(value)
 
 
 def _code(code: bytes) -> str:

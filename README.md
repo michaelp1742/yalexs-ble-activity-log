@@ -15,4 +15,4 @@ async def on_log_record(log_read: LogRead) -> None:
 push_lock.register_log_record_callback(on_log_record)
 ```
 
-For an August lock, pass `Brand.AUGUST`. A log_type with no decoder in the brand's numbering gives a plain `LogRecord`, holding `raw` and `log_type`. `parse_log_event_packet` raises `ValueError` for a frame that is not a GetLog reply. A record's lock and door states are yalexs-ble's own `LockStatus` and `DoorStatus` members.
+For an August lock, pass `Brand.AUGUST`. A log_type with no decoder in the brand's numbering gives a plain `LogRecord`, holding `raw` and `log_type`. `parse_log_event_packet` raises `ValueError` for a frame that is not a GetLog reply. A record's lock and door states are this package's own `LockStatus` and `DoorStatus`, which have yalexs-ble's members and values. They keep a value with no name as an `UNKNOWN_xx` member, such as `UNKNOWN_08` for lock state 0x08.

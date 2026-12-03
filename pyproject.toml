@@ -1,6 +1,6 @@
 [project]
 name = "yalexs-ble-activity-log"
-version = "0.1.0"
+version = "0.2.0"
 description = "Activity log decoder for Yale and August locks, for use with yalexs-ble"
 authors = [{ name = "Michaelp1742" }]
 license = "Apache-2.0"

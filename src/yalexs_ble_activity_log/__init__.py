@@ -45,11 +45,13 @@ from .const import (
     Brand,
     BulkOperationType,
     CredType,
+    DoorStatus,
     JamState,
     LockCred,
     LockOperationCredType,
     LockOperationStatus,
     LockOperationType,
+    LockStatus,
     LogType,
     MatterEventType,
     MatterRegistrationStatus,
@@ -59,7 +61,7 @@ from .const import (
     TamperType,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AccessoryEvent",
@@ -83,6 +85,7 @@ __all__ = [
     "DPSInfo",
     "DialogReboot",
     "DoorStateChanged",
+    "DoorStatus",
     "FactoryReset",
     "GetLogError",
     "HomekeyOperation",
@@ -101,6 +104,7 @@ __all__ = [
     "LockOperationCredType",
     "LockOperationStatus",
     "LockOperationType",
+    "LockStatus",
     "LogRecord",
     "LogType",
     "MatterEvent",
