@@ -53,4 +53,4 @@ repos:
       - id: mypy
         additional_dependencies:
           - "pytest>=9.2"
-          - "yalexs-ble @ git+https://github.com/michaelp1742/yalexs-ble.git@e6a519d1c8cc6c16ca60d8c1ea84dada482a1094"
+          - "yalexs-ble @ git+https://github.com/michaelp1742/yalexs-ble.git@4f1895c58976ed5e343b7f709eca32dc59d2f52d"
