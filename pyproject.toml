@@ -1,6 +1,6 @@
 [project]
 name = "yalexs-ble-activity-log"
-version = "0.2.0"
+version = "0.2.1"
 description = "Activity log decoder for Yale and August locks, for use with yalexs-ble"
 authors = [{ name = "Michaelp1742" }]
 license = "Apache-2.0"
@@ -36,7 +36,7 @@ python = ">=3.11,<3.16"
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.2"
 pytest-cov = "^7.1"
-yalexs-ble = { git = "https://github.com/michaelp1742/yalexs-ble.git", rev = "4f1895c58976ed5e343b7f709eca32dc59d2f52d" }
+yalexs-ble = { git = "https://github.com/michaelp1742/yalexs-ble.git", rev = "2094bc5175baf1291540e6b40471459273d6cd73" }
 
 [tool.pytest.ini_options]
 addopts = "-v -Wdefault --cov=yalexs_ble_activity_log --cov-report=term-missing:skip-covered"
